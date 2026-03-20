@@ -1,0 +1,1152 @@
+﻿<!DOCTYPE html>
+<html lang="mr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>व्यवस्थापक पैनल - Sangli Police VMS</title>
+    <link href="libs/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="libs/css/fontawesome.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f0f2f7;
+            font-family: 'Noto Sans Devanagari', 'Segoe UI', sans-serif;
+            font-size: 13px;
+        }
+
+        /* ── Navbar ─────────────────────────────────── */
+        .navbar-custom {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-weight: 700;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand .logo {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .nav-right {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .admin-badge {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .logout-btn {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        /* ── Layout ──────────────────────────────────── */
+        .container-admin {
+            max-width: 1500px;
+            margin: 14px auto;
+            padding: 0 12px;
+        }
+
+        /* ── Stat Cards ───────────────────────────────── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 14px 16px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+            text-align: center;
+            border-top: 3px solid #667eea;
+        }
+
+        .stat-card.priority {
+            border-top-color: #f5576c;
+        }
+
+        .stat-card.urgent {
+            border-top-color: #fa709a;
+        }
+
+        .stat-card.normal {
+            border-top-color: #30cfd0;
+        }
+
+        .stat-card.solved {
+            border-top-color: #56ab2f;
+        }
+
+        .stat-icon {
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+
+        .stat-number {
+            font-size: 26px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #7f8c8d;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        /* ── Main Panel ──────────────────────────────── */
+        .panel {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 2px solid #ecf0f1;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .panel-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        /* ── Tabs ────────────────────────────────────── */
+        .tab-bar {
+            display: flex;
+            gap: 6px;
+            padding: 10px 16px 0;
+            background: #f8f9fa;
+            border-bottom: 2px solid #ecf0f1;
+        }
+
+        .tab-btn {
+            padding: 7px 16px;
+            border: none;
+            background: transparent;
+            color: #7f8c8d;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 14px 16px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* ── Filter bar ──────────────────────────────── */
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-bar input,
+        .filter-bar select {
+            padding: 6px 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        .filter-bar input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .btn-sm {
+            padding: 6px 14px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-danger {
+            background: #f5576c;
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        /* ── Table ───────────────────────────────────── */
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        th {
+            padding: 9px 10px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #ecf0f1;
+            color: #555;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background: #f6f8ff;
+            cursor: pointer;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 4px;
+            flex-wrap: nowrap;
+        }
+
+        /* ── Badges ─────────────────────────────────── */
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .badge-pending {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+        }
+
+        .badge-solved {
+            background: linear-gradient(135deg, #56ab2f, #a8e6cf);
+        }
+
+        .badge-updated {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .p-urgent {
+            background: #ff6b6b;
+        }
+
+        .p-medium {
+            background: #ffa726;
+        }
+
+        .p-normal {
+            background: #30cfd0;
+        }
+
+        /* ── Officer accordion ───────────────────────── */
+        .officer-section {
+            margin-bottom: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .officer-header {
+            background: #f8f9fa;
+            padding: 10px 14px;
+            font-weight: 600;
+            color: #2c3e50;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .officer-header:hover {
+            background: #eff0ff;
+        }
+
+        .officer-pills {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 4px;
+        }
+
+        .officer-pill {
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .pill-total {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .pill-resolved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .pill-pending {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .pill-urgent {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .officer-body {
+            display: none;
+        }
+
+        .officer-body.open {
+            display: block;
+        }
+
+        /* ── Modals ──────────────────────────────────── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+            width: 90%;
+            max-width: 860px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: fadeUp 0.25s ease;
+        }
+
+        .modal-box.sm {
+            max-width: 460px;
+        }
+
+        @keyframes fadeUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-head {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .modal-head h3 {
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .modal-close {
+            cursor: pointer;
+            font-size: 22px;
+            line-height: 1;
+        }
+
+        .modal-body {
+            overflow-y: auto;
+            flex: 1;
+            padding: 18px 22px;
+        }
+
+        .modal-foot {
+            padding: 12px 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #eee;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        /* ── Detail grid ─────────────────────────────── */
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px 20px;
+        }
+
+        .detail-item {
+            padding-bottom: 8px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            font-size: 11px;
+            color: #667eea;
+            margin-bottom: 2px;
+        }
+
+        .detail-value {
+            font-size: 13px;
+            color: #333;
+            word-break: break-word;
+        }
+
+        .full-width {
+            grid-column: 1/-1;
+        }
+
+        /* ── Edit form ───────────────────────────────── */
+        .edit-form label {
+            display: block;
+            font-weight: 600;
+            font-size: 12px;
+            color: #2c3e50;
+            margin-bottom: 3px;
+            margin-top: 10px;
+        }
+
+        .edit-form input,
+        .edit-form select,
+        .edit-form textarea {
+            width: 100%;
+            padding: 6px 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 12px;
+            font-family: inherit;
+        }
+
+        .edit-form textarea {
+            min-height: 60px;
+            resize: vertical;
+        }
+
+        /* ── View Doc button ─────────────────────────── */
+        .view-doc-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .view-doc-btn:hover {
+            opacity: 0.85;
+            color: white;
+            text-decoration: none;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #aaa;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2c3e50;
+            color: white;
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-size: 13px;
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ═══ ADMIN AUTH GUARD + AUTO-LOGOUT ON REFRESH ═══ -->
+    <script>
+        (function () {
+            const navType = (performance.getEntriesByType('navigation')[0] || {}).type;
+            const isReload = navType === 'reload';
+
+            if (isReload) {
+                sessionStorage.clear();
+                window.location.replace('AdminLogin.html');
+                return;
+            }
+
+            if (!sessionStorage.getItem('adminLoggedIn')) {
+                sessionStorage.clear();
+                window.location.replace('AdminLogin.html');
+                return;
+            }
+        })();
+    </script>
+
+    <!-- Navbar -->
+    <nav class="navbar-custom">
+        <div class="brand">
+            <div class="logo">⚙️</div>
+            <span>व्यवस्थापक <strong>पैनल</strong></span>
+        </div>
+        <div class="nav-right">
+            <span class="admin-badge">व्यवस्थापकीय पहुंच</span>
+            <button class="logout-btn" onclick="adminLogout()">लॉगआउट</button>
+        </div>
+    </nav>
+
+    <div class="container-admin">
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📋</div>
+                <div class="stat-number" id="statTotal">0</div>
+                <div class="stat-label">एकूण तक्रारा</div>
+            </div>
+            <div class="stat-card priority">
+                <div class="stat-icon">🔴</div>
+                <div class="stat-number" id="statUrgent">0</div>
+                <div class="stat-label">अतितात्काळ</div>
+            </div>
+            <div class="stat-card urgent">
+                <div class="stat-icon">🟠</div>
+                <div class="stat-number" id="statMedium">0</div>
+                <div class="stat-label">तात्काळ</div>
+            </div>
+            <div class="stat-card normal">
+                <div class="stat-icon">🟢</div>
+                <div class="stat-number" id="statNormal">0</div>
+                <div class="stat-label">सामान्य</div>
+            </div>
+            <div class="stat-card solved">
+                <div class="stat-icon">✅</div>
+                <div class="stat-number" id="statSolved">0</div>
+                <div class="stat-label">सोडवलेल्या</div>
+            </div>
+        </div>
+
+        <!-- Main Panel -->
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">🗂️ तक्रार व्यवस्थापन</div>
+                <button class="btn-sm btn-primary" onclick="refreshAll()">🔄 रीफ्रेश</button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tab-bar">
+                <button class="tab-btn active" onclick="switchTab('all',this)">📋 सर्व तक्रारा</button>
+                <button class="tab-btn" onclick="switchTab('officer',this)">👮 अधिकारीवार</button>
+            </div>
+
+            <!-- ALL COMPLAINTS TAB -->
+            <div id="tabAll" class="tab-content active">
+                <div class="filter-bar">
+                    <input type="text" id="globalSearch" placeholder="🔍 शोधा — नाव, मोबाईल, आवक क्र., जिल्हा..."
+                        oninput="applyFilter()">
+                    <select id="filterStatus" onchange="applyFilter()">
+                        <option value="">सर्व स्थिती</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Updated">Updated</option>
+                        <option value="Solved">Solved</option>
+                    </select>
+                    <button class="btn-sm btn-secondary"
+                        onclick="document.getElementById('globalSearch').value='';document.getElementById('filterStatus').value='';applyFilter()">✕
+                        रद्द</button>
+                </div>
+                <div class="table-wrap">
+                    <table id="allTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>आवक क्र.</th>
+                                <th>नाव</th>
+                                <th>मोबाईल</th>
+                                <th>जिल्हा</th>
+                                <th>From</th>
+                                <th>To</th>
+                                <th>प्राधान्य</th>
+                                <th>स्थिती</th>
+                                <th>तारीख</th>
+                                <th>क्रिया</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allTableBody">
+                            <tr>
+                                <td colspan="11" class="no-data">
+                                    <div class="spinner"></div><br>लोड करत आहे...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- OFFICER COMPLAINTS TAB -->
+            <div id="tabOfficer" class="tab-content">
+                <div id="officerContainer">
+                    <div class="no-data">
+                        <div class="spinner"></div><br>लोड करत आहे...
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ═══════════ VIEW / DETAILS MODAL ═══════════ -->
+    <div class="modal-overlay" id="viewModal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3>📄 तक्रार तपशील</h3>
+                <span class="modal-close" onclick="closeModal('viewModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="viewContent" class="detail-grid"></div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn-sm btn-secondary" onclick="closeModal('viewModal')">बंद करा</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════ EDIT / UPDATE MODAL ═══════════ -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal-box sm">
+            <div class="modal-head">
+                <h3>✏️ तक्रार अपडेट करा</h3>
+                <span class="modal-close" onclick="closeModal('editModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="edit-form">
+                    <input type="hidden" id="editComplaintId">
+                    <label>स्थिती (Status)</label>
+                    <select id="editStatus">
+                        <option value="Pending">Pending</option>
+                        <option value="Updated">Updated</option>
+                        <option value="Solved">Solved</option>
+                    </select>
+                    <label>शेरा (Remark)</label>
+                    <textarea id="editRemark" placeholder="अपडेट शेरा (ऐच्छिक)"></textarea>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn-sm btn-secondary" onclick="closeModal('editModal')"
+                    style="margin-right:8px;">रद्द</button>
+                <button class="btn-sm btn-primary" onclick="saveEdit()">💾 जतन करा</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ── State ─────────────────────────────────────────────────────────────────
+        let allComplaints = [];
+
+        // ── Load on ready (auth check handled by inline guard above) ─────────
+        document.addEventListener('DOMContentLoaded', refreshAll);
+
+        // ── Tabs ──────────────────────────────────────────────────────────────────
+        function switchTab(name, btn) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            document.getElementById('tab' + name.charAt(0).toUpperCase() + name.slice(1)).classList.add('active');
+        }
+
+        // ── Load All ──────────────────────────────────────────────────────────────
+        function refreshAll() {
+            loadComplaints();
+            loadOfficerComplaints();
+        }
+
+        function loadComplaints() {
+            fetch('/api/get-all-complaints', { credentials: 'include' })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        allComplaints = data.complaints;
+                        updateStats(allComplaints);
+                        renderTable(allComplaints);
+                    } else {
+                        document.getElementById('allTableBody').innerHTML =
+                            '<tr><td colspan="11" class="no-data" style="color:red;">तक्रारा लोड करण्यात विफल</td></tr>';
+                    }
+                })
+                .catch(err => {
+                    document.getElementById('allTableBody').innerHTML =
+                        `<tr><td colspan="11" class="no-data" style="color:red;">सर्वर त्रुटी: ${err.message}</td></tr>`;
+                });
+        }
+
+        // ── Stats ─────────────────────────────────────────────────────────────────
+        function updateStats(complaints) {
+            document.getElementById('statTotal').textContent = complaints.length;
+            document.getElementById('statUrgent').textContent = complaints.filter(c => c.priority && c.priority.includes('अतितात्काळ')).length;
+            document.getElementById('statMedium').textContent = complaints.filter(c => c.priority && c.priority.includes('तात्काळ') && !c.priority.includes('अति')).length;
+            document.getElementById('statNormal').textContent = complaints.filter(c => c.priority && c.priority.includes('सामान्य')).length;
+            document.getElementById('statSolved').textContent = complaints.filter(c => c.status === 'Solved').length;
+        }
+
+        // ── Render Table ──────────────────────────────────────────────────────────
+        function renderTable(complaints) {
+            const tbody = document.getElementById('allTableBody');
+            if (!complaints.length) {
+                tbody.innerHTML = '<tr><td colspan="11" class="no-data">कोणत्याही तक्रारा सापडल्या नाहीत</td></tr>';
+                return;
+            }
+            tbody.innerHTML = complaints.map((c, i) => {
+                const pc = c.priority
+                    ? (c.priority.includes('अतितात्काळ') ? 'p-urgent' : c.priority.includes('तात्काळ') ? 'p-medium' : 'p-normal')
+                    : 'p-normal';
+                const sc = c.status === 'Solved' ? 'badge-solved' : c.status === 'Updated' ? 'badge-updated' : 'badge-pending';
+                return `
+        <tr onclick="viewComplaint(${c.complaint_id})">
+          <td>${i + 1}</td>
+          <td>${esc(c.inwardNo)}</td>
+          <td>${esc(c.name)}</td>
+          <td>${esc(c.mobile)}</td>
+          <td>${esc(c.district)}</td>
+          <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(c.fromDept)}">${esc(c.fromDept || '-')}</td>
+          <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(c.toDept)}">${esc(c.toDept || '-')}</td>
+          <td><span class="badge ${pc}">${esc(c.priority || 'सामान्य')}</span></td>
+          <td><span class="badge ${sc}">${c.status || 'Pending'}</span></td>
+          <td style="white-space:nowrap;">${esc(c.submittedAt)}</td>
+          <td>
+            <div class="action-btns" onclick="event.stopPropagation()">
+              <button class="btn-sm btn-info"    onclick="viewComplaint(${c.complaint_id})" title="पहा">👁</button>
+              <button class="btn-sm btn-warning" onclick="editComplaint(${c.complaint_id})" title="अपडेट">✏️</button>
+              <button class="btn-sm btn-danger"  onclick="deleteComplaint(${c.complaint_id})" title="हटवा">🗑</button>
+            </div>
+          </td>
+        </tr>`;
+            }).join('');
+        }
+
+        // ── Filter ────────────────────────────────────────────────────────────────
+        function applyFilter() {
+            const q = (document.getElementById('globalSearch').value || '').toLowerCase().trim();
+            const st = document.getElementById('filterStatus').value;
+            let filtered = allComplaints;
+            if (q) {
+                filtered = filtered.filter(c =>
+                    [c.name, c.mobile, c.inwardNo, c.district, c.fromDept, c.toDept, c.reason, c.submittedAt, c.officer_name, c.status]
+                        .some(v => v && v.toString().toLowerCase().includes(q))
+                );
+            }
+            if (st) {
+                filtered = filtered.filter(c => {
+                    if (st === 'Updated') return c.status === 'Updated' || c.status === 'Solved';
+                    return c.status === st;
+                });
+            }
+            renderTable(filtered);
+        }
+
+        // ── VIEW ──────────────────────────────────────────────────────────────────
+        function viewComplaint(id) {
+            const c = allComplaints.find(x => x.complaint_id === id);
+            if (!c) return;
+            const pc = c.priority
+                ? (c.priority.includes('अतितात्काळ') ? 'p-urgent' : c.priority.includes('तात्काळ') ? 'p-medium' : 'p-normal')
+                : 'p-normal';
+            const sc = c.status === 'Solved' ? 'badge-solved' : c.status === 'Updated' ? 'badge-updated' : 'badge-pending';
+
+            document.getElementById('viewContent').innerHTML = `
+      <div class="detail-item">
+        <div class="detail-label">आवक क्रमांक (Inward No)</div>
+        <div class="detail-value">${esc(c.inwardNo || '-')}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">तक्रारदाराचे नाव (Name)</div>
+        <div class="detail-value">${esc(c.name || '-')}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">मोबाईल (Mobile)</div>
+        <div class="detail-value">${esc(c.mobile || '-')}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">अधिकारी (Officer)</div>
+        <div class="detail-value">${esc(c.officer_name || c.officerName || '-')}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">From Department</div>
+        <div class="detail-value">${esc(c.fromDept || '-')}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">To Department</div>
+        <div class="detail-value">${esc(c.toDept || '-')}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">जिल्हा (District)</div>
+        <div class="detail-value">${esc(c.district || '-')}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">प्राधान्य (Priority)</div>
+        <div class="detail-value"><span class="badge ${pc}">${esc(c.priority || '-')}</span></div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">स्थिती (Status)</div>
+        <div class="detail-value"><span class="badge ${sc}">${c.status || 'Pending'}</span></div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">नोंदणी तारीख (Date)</div>
+        <div class="detail-value">${esc(c.submittedAt || '-')}</div>
+      </div>
+      <div class="detail-item full-width">
+        <div class="detail-label">पत्ता (Address)</div>
+        <div class="detail-value">${esc(c.address || '-')}</div>
+      </div>
+      <div class="detail-item full-width">
+        <div class="detail-label">कारण (Reason)</div>
+        <div class="detail-value">${esc(c.reason || '-')}</div>
+      </div>
+      <div class="detail-item full-width">
+        <div class="detail-label">📎 दस्तऐवज (Document)</div>
+        <div class="detail-value">
+          ${c.document_path
+                    ? `<a href="/api/uploads/${c.document_path}" target="_blank" class="view-doc-btn">👁️ दस्तऐवज पहा (View Document)</a>`
+                    : '<span style="color:#aaa;">दस्तऐवज नाही (No document uploaded)</span>'}
+        </div>
+      </div>`;
+            openModal('viewModal');
+        }
+
+        // ── EDIT ──────────────────────────────────────────────────────────────────
+        function editComplaint(id) {
+            const c = allComplaints.find(x => x.complaint_id === id);
+            if (!c) return;
+            document.getElementById('editComplaintId').value = id;
+            document.getElementById('editStatus').value = c.status || 'Pending';
+            document.getElementById('editRemark').value = '';
+            openModal('editModal');
+        }
+
+        function saveEdit() {
+            const id = document.getElementById('editComplaintId').value;
+            const status = document.getElementById('editStatus').value;
+            const remark = document.getElementById('editRemark').value.trim();
+
+            fetch('/api/update-complaint-status', {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ complaint_id: parseInt(id), status, remark })
+            })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        closeModal('editModal');
+                        showToast('✅ स्थिती यशस्वीरित्या अपडेट केली!');
+                        loadComplaints();
+                    } else {
+                        showToast('❌ अपडेट करण्यात विफल: ' + (data.message || ''), true);
+                    }
+                })
+                .catch(err => showToast('❌ सर्वर त्रुटी: ' + err.message, true));
+        }
+
+        // ── DELETE ────────────────────────────────────────────────────────────────
+        function deleteComplaint(id) {
+            const c = allComplaints.find(x => x.complaint_id === id);
+            const label = c ? `"${c.inwardNo} — ${c.name}"` : `#${id}`;
+            if (!confirm(`तक्रार ${label} हटवायची आहे?\n\nही क्रिया पूर्ववत करता येणार नाही.`)) return;
+
+            fetch(`/api/delete-complaint/${id}`, { method: 'DELETE', credentials: 'include' })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        allComplaints = allComplaints.filter(x => x.complaint_id !== id);
+                        updateStats(allComplaints);
+                        applyFilter();
+                        showToast('🗑️ तक्रार यशस्वीरित्या हटवली!');
+                    } else {
+                        showToast('❌ हटवण्यात विफल: ' + (data.message || ''), true);
+                    }
+                })
+                .catch(err => showToast('❌ सर्वर त्रुटी: ' + err.message, true));
+        }
+
+        // ── OFFICER-WISE ──────────────────────────────────────────────────────────
+        function loadOfficerComplaints() {
+            const container = document.getElementById('officerContainer');
+            container.innerHTML = '<div class="no-data"><div class="spinner"></div><br>लोड करत आहे...</div>';
+            fetch('/api/complaints-by-officer', { credentials: 'include' })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) renderOfficerComplaints(data.officer_complaints, data.officer_stats);
+                    else container.innerHTML = `<div class="no-data" style="color:red;">अपयशी: ${data.message || ''}</div>`;
+                })
+                .catch(err => {
+                    container.innerHTML = `<div class="no-data" style="color:red;">सर्वर त्रुटी: ${err.message}</div>`;
+                });
+        }
+
+        function renderOfficerComplaints(officerMap, statsMap) {
+            const container = document.getElementById('officerContainer');
+            if (!officerMap || !Object.keys(officerMap).length) {
+                container.innerHTML = '<div class="no-data">कोणत्याही अधिकाऱ्याला तक्रारा असाइन केलेल्या नाहीत</div>';
+                return;
+            }
+            container.innerHTML = Object.keys(officerMap).sort().map(officer => {
+                const complaints = officerMap[officer] || [];
+                const st = statsMap[officer] || {};
+                const safeId = officer.replace(/[^a-zA-Z0-9]/g, '-');
+                const rows = complaints.map((c, i) => {
+                    const pc = c.priority
+                        ? (c.priority.includes('अतितात्काळ') ? 'p-urgent' : c.priority.includes('तात्काळ') ? 'p-medium' : 'p-normal')
+                        : 'p-normal';
+                    const sc = c.status === 'Solved' ? 'badge-solved' : c.status === 'Updated' ? 'badge-updated' : 'badge-pending';
+                    return `<tr>
+          <td>${i + 1}</td>
+          <td>${esc(c.inwardNo)}</td>
+          <td>${esc(c.name)}</td>
+          <td>${esc(c.mobile)}</td>
+          <td>${esc(c.district)}</td>
+          <td><span class="badge ${pc}">${esc(c.priority || 'सामान्य')}</span></td>
+          <td><span class="badge ${sc}">${c.status || 'Pending'}</span></td>
+          <td style="white-space:nowrap;">${esc(c.submittedAt)}</td>
+          <td>
+            <div class="action-btns">
+              <button class="btn-sm btn-info"    onclick="viewOfficerComplaint(${c.complaint_id})" title="पहा">👁</button>
+              <button class="btn-sm btn-warning" onclick="editOfficerComplaint(${c.complaint_id})" title="अपडेट">✏️</button>
+              <button class="btn-sm btn-danger"  onclick="deleteOfficerComplaint(${c.complaint_id})" title="हटवा">🗑</button>
+            </div>
+          </td>
+        </tr>`;
+                }).join('');
+                return `
+        <div class="officer-section">
+          <div class="officer-header" onclick="toggleOfficer('${safeId}')">
+            <div>
+              <div>👮 ${esc(officer)}</div>
+              <div class="officer-pills" style="margin-top:4px;">
+                <span class="officer-pill pill-total">📋 ${st.total || 0}</span>
+                <span class="officer-pill pill-resolved">✅ ${st.resolved || 0}</span>
+                <span class="officer-pill pill-pending">⏳ ${st.pending || 0}</span>
+                <span class="officer-pill pill-urgent">🚨 ${st.urgent || 0}</span>
+              </div>
+            </div>
+            <span id="toggle-${safeId}">▼</span>
+          </div>
+          <div class="officer-body open" id="body-${safeId}">
+            <div class="table-wrap">
+              <table>
+                <thead><tr>
+                  <th>#</th><th>आवक क्र.</th><th>नाव</th><th>मोबाईल</th>
+                  <th>जिल्हा</th><th>प्राधान्य</th><th>स्थिती</th><th>तारीख</th><th>क्रिया</th>
+                </tr></thead>
+                <tbody>${rows || '<tr><td colspan="9" class="no-data">कोणत्याही तक्रारा नाहीत</td></tr>'}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>`;
+            }).join('');
+        }
+
+        function toggleOfficer(id) {
+            const body = document.getElementById('body-' + id);
+            const icon = document.getElementById('toggle-' + id);
+            const isOpen = body.classList.toggle('open');
+            icon.textContent = isOpen ? '▼' : '▶';
+        }
+
+        // Officer tab complaint actions — loads into allComplaints for modal reuse
+        function viewOfficerComplaint(id) {
+            // Try to find in allComplaints first (loaded on all tab)
+            if (allComplaints.find(x => x.complaint_id === id)) { viewComplaint(id); return; }
+            // Fallback: fetch individually
+            fetch(`/api/get-all-complaints`, { credentials: 'include' })
+                .then(r => r.json()).then(data => {
+                    if (data.success) { allComplaints = data.complaints; viewComplaint(id); }
+                });
+        }
+        function editOfficerComplaint(id) {
+            if (!allComplaints.find(x => x.complaint_id === id)) {
+                fetch('/api/get-all-complaints', { credentials: 'include' })
+                    .then(r => r.json()).then(data => { if (data.success) { allComplaints = data.complaints; editComplaint(id); } });
+            } else { editComplaint(id); }
+        }
+        function deleteOfficerComplaint(id) {
+            deleteComplaint(id);
+            // reload officer tab too
+            setTimeout(loadOfficerComplaints, 800);
+        }
+
+        // ── Modal helpers ─────────────────────────────────────────────────────────
+        function openModal(id) { document.getElementById(id).classList.add('open'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+        // Close modal on backdrop click
+        document.querySelectorAll('.modal-overlay').forEach(el => {
+            el.addEventListener('click', e => { if (e.target === el) closeModal(el.id); });
+        });
+
+        // Escape key closes modals
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                ['viewModal', 'editModal'].forEach(id => closeModal(id));
+            }
+        });
+
+        // ── Toast ─────────────────────────────────────────────────────────────────
+        function showToast(msg, isError) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.background = isError ? '#dc3545' : '#2c3e50';
+            t.classList.add('show');
+            clearTimeout(t._hide);
+            t._hide = setTimeout(() => t.classList.remove('show'), 3500);
+        }
+
+        // ── Logout ────────────────────────────────────────────────────────────────
+        function adminLogout() {
+            if (!confirm('लॉगआउट करायचे आहे?')) return;
+            fetch('/api/admin-logout', { method: 'POST', credentials: 'include' })
+                .finally(() => { sessionStorage.clear(); window.location.href = 'AdminLogin.html'; });
+        }
+
+        // ── Helpers ───────────────────────────────────────────────────────────────
+        function esc(s) {
+            if (s == null) return '-';
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+
+</html>
